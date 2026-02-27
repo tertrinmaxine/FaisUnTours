@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fais Un Tours | Matche avec ta prochaine sortie</title>
+    
+    <!-- Polices et Icônes -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* --- CHARTE GRAPHIQUE --- */
+        :root {
+            --primary-green: #6caf91;
+            --dark-teal: #11454a;
+            --accent-orange: #ff6517;
+            --light-gray: #e4e4e4;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --black: #000000;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--white); color: var(--dark-teal); line-height: 1.6; overflow-x: hidden; }
+        .container { width: 85%; max-width: 1200px; margin: 0 auto; }
+        h2 { font-weight: 800; font-size: 2.8rem; }
+        .highlight { color: var(--accent-orange); }
+        .center { text-align: center; margin-bottom: 50px; }
+
+        /* --- NAVIGATION --- */
+        nav { padding: 30px 0; position: absolute; width: 100%; z-index: 10; transition: background 0.3s; }
+        .nav-dark { background: var(--dark-teal); position: relative; padding: 20px 0; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; }
+        
+        /* Modification pour le logo */
+        .logo { display: flex; align-items: center; gap: 12px; font-weight: 800; color: var(--white); font-size: 1.4rem; cursor: pointer; }
+        .logo img { max-height: 45px; width: auto; object-fit: contain; } /* Ajuste la taille maximale du logo */
+        
+        .nav-links { display: flex; align-items: center; gap: 30px; }
+        .nav-links button { background: none; border: none; font-family: 'Poppins'; font-size: 1rem; color: var(--white); font-weight: 500; cursor: pointer; transition: 0.3s; }
+        .nav-links button:hover:not(.btn-download-small), .nav-links button.active { color: var(--accent-orange); }
+        
+        /* Bouton "Télécharger" rendu beaucoup plus visuel */
+        .btn-download-small { 
+            background: var(--accent-orange) !important; 
+            color: var(--white) !important; 
+            padding: 12px 28px; 
+            border-radius: 30px; 
+            font-weight: 700 !important; 
+            box-shadow: 0 4px 15px rgba(255, 101, 23, 0.3);
+            transition: all 0.3s ease !important;
+        }
+        .btn-download-small:hover {
+            background: #e05612 !important; /* Orange légèrement plus foncé au survol */
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 101, 23, 0.4);
+        }
+
+        /* --- PAGES (GESTION SPA) --- */
+        .page { display: none; animation: fadeIn 0.5s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .page-content { padding: 100px 0; min-height: 80vh;}
+
+        /* --- ACCUEIL (HERO) --- */
+        .hero { background: linear-gradient(135deg, var(--dark-teal) 0%, var(--primary-green) 100%); min-height: 100vh; display: flex; align-items: center; color: var(--white); padding-top: 80px; }
+        .hero-flex { display: flex; align-items: center; gap: 80px; }
+        .hero-text { flex: 1.2; }
+        .hero-text h1 { font-size: 4.5rem; line-height: 1.1; margin-bottom: 15px; font-weight: 800; }
+        .hero-text .slogan { font-size: 1.6rem; font-weight: 600; color: var(--accent-orange); margin-bottom: 25px; letter-spacing: 0.5px; }
+        .hero-text p { font-size: 1.3rem; line-height: 1.8; margin-bottom: 50px; max-width: 600px; opacity: 0.95; }
+        .download-buttons { display: flex; gap: 20px; }
+        .store-button { background: var(--black); color: white; text-decoration: none; padding: 16px 30px; border-radius: 12px; display: flex; align-items: center; gap: 10px; font-weight: 600; transition: transform 0.3s; }
+        .store-button:hover { transform: translateY(-3px); }
+        
+        .hero-image { flex: 1; display: flex; justify-content: center; }
+        .phone-mockup { background: #121212; padding: 12px; border-radius: 45px; border: 8px solid #282828; max-width: 320px; box-shadow: 0 30px 60px rgba(0,0,0,0.4); }
+        .phone-mockup img { width: 100%; border-radius: 32px; display: block; background: var(--dark-teal); min-height: 500px; object-fit: cover;}
+
+        /* --- PAGE CONCEPT --- */
+        .concept-flex { display: flex; align-items: center; gap: 80px; }
+        .feature-detail { margin-top: 25px; padding: 25px; background: #f9f9f9; border-radius: 20px; transition: all 0.3s ease; }
+        .feature-detail:hover { background: #f1f1f1; transform: translateX(10px); border-left: 5px solid var(--accent-orange); }
+        .feature-detail h3 { display: flex; align-items: center; gap: 15px; font-size: 1.2rem; margin-bottom: 8px; color: var(--dark-teal); }
+        .feature-detail h3 i { color: var(--accent-orange); }
+        
+        .notif-card { background: var(--light-bg); padding: 25px; border-radius: 20px; border-left: 8px solid var(--accent-orange); display: flex; gap: 20px; margin: 40px 0; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .notif-card i { font-size: 2rem; color: var(--accent-orange); }
+
+        /* --- PAGE SPOTS (CARTES TINDER) --- */
+        .categories-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; }
+        .spot-card { background: white; border-radius: 25px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.1); transition: transform 0.3s ease; display: flex; flex-direction: column; }
+        .spot-card:hover { transform: translateY(-10px); }
+        .spot-image { height: 280px; background-size: cover; background-position: center; position: relative; background-color: var(--light-gray); }
+        
+        .category-tag { position: absolute; top: 15px; left: 15px; padding: 8px 18px; border-radius: 20px; color: white; font-size: 0.9rem; font-weight: 800; letter-spacing: 1px; }
+        .category-tag.orange { background: var(--accent-orange); }
+        .category-tag.teal { background: var(--dark-teal); }
+        .category-tag.green { background: var(--primary-green); }
+        .category-tag.black { background: var(--black); }
+        .category-tag.purple { background: #8e44ad; } /* Nouvelle couleur pour la catégorie Loisirs */
+
+        .spot-info { padding: 25px; }
+        .spot-info h3 { font-size: 1.4rem; display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 800;}
+        .age { font-size: 1rem; font-weight: 400; color: #888; }
+        .spot-info p { font-size: 1rem; font-style: italic; color: #555; margin-bottom: 25px; line-height: 1.5;}
+        
+        .spot-actions { display: flex; justify-content: space-around; padding: 15px 0 5px 0; border-top: 1px solid #f0f0f0; }
+        .circle-btn { width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; border: 2px solid #eee; transition: 0.2s; background: white;}
+        .circle-btn.nope { color: #ff4444; border-color: #ff4444; }
+        .circle-btn.heart { color: #2ecc71; border-color: #2ecc71; }
+        .circle-btn:hover { transform: scale(1.15); }
+
+        /* --- PAGE CONTACT --- */
+        .contact-container { display: flex; justify-content: space-between; align-items: flex-start; gap: 80px; margin-top: 20px; }
+        .contact-info { flex: 0.8; }
+        .contact-info h2 { font-size: 3.2rem; margin-bottom: 20px; line-height: 1.2; }
+        .contact-details { margin-top: 40px; }
+        .detail-item { display: flex; align-items: center; gap: 20px; margin-bottom: 25px; font-weight: 600; font-size: 1.1rem;}
+        .detail-item i { color: var(--accent-orange); font-size: 1.5rem; width: 30px; text-align: center;}
+        
+        .contact-form-card { flex: 1.2; background: #fff; padding: 50px; border-radius: 30px; box-shadow: 0 25px 60px rgba(0,0,0,0.08); }
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 10px; font-weight: 600; }
+        .form-group input, .form-group textarea { width: 100%; padding: 18px; border: 1px solid #eee; border-radius: 12px; font-family: 'Poppins'; outline: none; background: #fdfdfd; transition: 0.3s;}
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--accent-orange); }
+        .btn-submit { width: 100%; background: var(--accent-orange); color: white; border: none; padding: 20px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 1.1rem; transition: 0.3s;}
+        .btn-submit:hover { background: #e05612; transform: translateY(-3px); }
+
+        /* --- FOOTER --- */
+        footer { padding: 60px 0; text-align: center; background: #fafafa; border-top: 1px solid var(--light-gray); margin-top: auto;}
+        .socials { display: flex; justify-content: center; gap: 40px; margin-bottom: 30px; }
+        .socials a { color: var(--dark-teal); font-size: 2rem; transition: 0.3s; }
+        .socials a:hover { color: var(--accent-orange); transform: translateY(-5px); }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 992px) {
+            .hero-flex, .concept-flex, .contact-container { flex-direction: column; text-align: center; gap: 50px; }
+            .hero-text h1 { font-size: 3.5rem; }
+            .hero-text p { margin: 0 auto 40px; }
+            .download-buttons, .socials { justify-content: center; }
+            .contact-info { max-width: 100%; order: 1; }
+            .contact-form-card { order: 2; width: 100%; }
+            .nav-links { display: none; /* Simplification mobile pour l'aperçu */ }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION GLOBALE -->
+    <nav id="main-nav">
+        <div class="container nav-container">
+            <div class="logo" onclick="navigateTo('accueil')">
+                <img src="logo.png" alt="Logo Fais Un Tours" id="brand-logo">
+                <span>Fais Un Tours</span>
+            </div>
+            <div class="nav-links">
+                <button onclick="navigateTo('concept')" id="nav-concept">Le Concept</button>
+                <button onclick="navigateTo('spots')" id="nav-spots">Les Spots</button>
+                <button onclick="navigateTo('contact')" id="nav-contact">Contact</button>
+                <button class="btn-download-small">Télécharger</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- PAGE 1 : ACCUEIL -->
+        <div id="accueil" class="page active">
+            <header class="hero">
+                <div class="container hero-flex">
+                    <div class="hero-text">
+                        <h1>Swipe.<br><span class="highlight">Matche.</span><br>Visite.</h1>
+                        <div class="slogan">Le meilleur de Tours, en un swipe !</div>
+                        <p>Découvre Tours autrement. Que tu sois fan de culture, de gastronomie ou de nature, trouve ton prochain coup de cœur en un swipe.</p>
+                        <div class="download-buttons">
+                            <a href="#" class="store-button"><i class="fab fa-apple"></i> App Store</a>
+                            <a href="#" class="store-button"><i class="fab fa-google-play"></i> Play Store</a>
+                        </div>
+                    </div>
+                    <div class="hero-image">
+                        <div class="phone-mockup">
+                            <img src="app-screen.png" alt="Interface de Fais Un Tours" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1522069169874-c58e57ce8fc0?auto=format&fit=crop&w=400&q=80';">
+                        </div>
+                    </div>
+                </div>
+            </header>
+        </div>
+
+        <!-- PAGE 2 : CONCEPT -->
+        <div id="concept" class="page">
+            <section class="container page-content">
+                <div class="concept-flex">
+                    <div class="text-block" style="flex:1;">
+                        <h2>Bien plus qu'un simple <span class="highlight">Swipe</span>.</h2>
+                        <p>Fais Un Tours n'est pas un guide classique. C'est une rencontre. Grâce à notre algorithme, chaque lieu possède sa propre personnalité.</p>
+                        
+                        <div class="notif-card">
+                            <i class="fas fa-comment-dots"></i>
+                            <div>
+                                <strong>Le Palais des Archevêques</strong>
+                                <p>"Je t'ai vu passer... Tu ne trouves pas que mon jardin serait parfait pour notre premier rendez-vous ?"</p>
+                            </div>
+                        </div>
+
+                        <div class="feature-detail">
+                            <h3><i class="fas fa-list-ul"></i> Ta Match List</h3>
+                            <p>Retrouve tous tes coups de cœur en un seul endroit et organise tes sorties selon tes envies.</p>
+                        </div>
+
+                        <div class="feature-detail">
+                            <h3><i class="fas fa-bolt"></i> Recommandations sur mesure</h3>
+                            <p>Notre algorithme "Cupidon Urbain" apprend de tes swipes pour te proposer des lieux qui te correspondent.</p>
+                        </div>
+
+                        <div class="feature-detail">
+                            <h3><i class="fas fa-user-circle"></i> Profil & Notation</h3>
+                            <p>Suis tes statistiques, note tes lieux visités et partage tes pépites avec la communauté.</p>
+                        </div>
+                    </div>
+                    <div class="image-block" style="flex:1; display:flex; justify-content:center;">
+                        <div class="phone-mockup">
+                            <img src="app-screen.png" alt="Interface Profil" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=400&q=80';">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PAGE 3 : SPOTS -->
+        <div id="spots" class="page">
+            <section class="container page-content">
+                <h2 class="center">Tes futurs <span class="highlight">Matchs</span> à Tours</h2>
+                
+                <div class="categories-grid">
+                    <!-- BARS -->
+                    <div class="spot-card">
+                        <!-- L'image doit s'appeler "bar.jpg" et être dans le même dossier -->
+                        <div class="spot-image" style="background-image: url('bar.jpg');">
+                            <span class="category-tag orange">BARS</span>
+                        </div>
+                        <div class="spot-info">
+                            <h3>La Guinguette <span class="age">500m</span></h3>
+                            <p>"Viens boire un verre en bord de Loire, je te promets le plus beau coucher de soleil de ta vie."</p>
+                            <div class="spot-actions">
+                                <div class="circle-btn nope"><i class="fas fa-times"></i></div>
+                                <div class="circle-btn heart"><i class="fas fa-heart"></i></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RESTOS -->
+                    <div class="spot-card">
+                        <!-- L'image doit s'appeler "resto.jpg" et être dans le même dossier -->
+                        <div class="spot-image" style="background-image: url('resto.jpg');">
+                            <span class="category-tag teal">RESTAURANTS</span>
+                        </div>
+                        <div class="spot-info">
+                            <h3>Place Plumereau <span class="age">1.2km</span></h3>
+                            <p>"Les maisons à colombages, c'est mon charme. Mais attends de voir mes terrasses animées..."</p>
+                            <div class="spot-actions">
+                                <div class="circle-btn nope"><i class="fas fa-times"></i></div>
+                                <div class="circle-btn heart"><i class="fas fa-heart"></i></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CULTURE -->
+                    <div class="spot-card">
+                        <!-- L'image doit s'appeler "culture.jpg" et être dans le même dossier -->
+                        <div class="spot-image" style="background-image: url('culture.jpg');">
+                            <span class="category-tag black">CULTURE</span>
+                        </div>
+                        <div class="spot-info">
+                            <h3>La Cathédrale <span class="age">800m</span></h3>
+                            <p>"Un peu de hauteur et d'histoire ? Je suis plus imposante qu'une photo de profil."</p>
+                            <div class="spot-actions">
+                                <div class="circle-btn nope"><i class="fas fa-times"></i></div>
+                                <div class="circle-btn heart"><i class="fas fa-heart"></i></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NATURE -->
+                    <div class="spot-card">
+                        <!-- L'image doit s'appeler "nature.jpg" et être dans le même dossier -->
+                        <div class="spot-image" style="background-image: url('nature.jpg');">
+                            <span class="category-tag green">NATURE</span>
+                        </div>
+                        <div class="spot-info">
+                            <h3>L'Île Simon <span class="age">2km</span></h3>
+                            <p>"Besoin de calme et de verdure ? Viens te perdre dans mes sentiers sauvages."</p>
+                            <div class="spot-actions">
+                                <div class="circle-btn nope"><i class="fas fa-times"></i></div>
+                                <div class="circle-btn heart"><i class="fas fa-heart"></i></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LOISIRS -->
+                    <div class="spot-card">
+                        <!-- L'image doit s'appeler "loisirs.jpg" et être dans le même dossier -->
+                        <div class="spot-image" style="background-image: url('loisirs.jpg');">
+                            <span class="category-tag purple">LOISIRS</span>
+                        </div>
+                        <div class="spot-info">
+                            <h3>Escape Game <span class="age">1.5km</span></h3>
+                            <p>"Prêt à faire chauffer tes neurones ? On a 60 minutes pour s'évader ensemble."</p>
+                            <div class="spot-actions">
+                                <div class="circle-btn nope"><i class="fas fa-times"></i></div>
+                                <div class="circle-btn heart"><i class="fas fa-heart"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PAGE 4 : CONTACT -->
+        <div id="contact" class="page">
+            <section class="container page-content">
+                <div class="contact-container">
+                    <div class="contact-info">
+                        <h2>On reste en <span class="highlight">contact&nbsp;?</span></h2>
+                        <p>Une question sur l'application ? Un bug à signaler ? Ou simplement envie de nous partager ton spot secret préféré à Tours ?</p>
+                        <p>Notre équipe de "Matchmakers" tourangeaux te répond avec le sourire.</p>
+                        
+                        <div class="contact-details">
+                            <div class="detail-item">
+                                <i class="fas fa-envelope"></i>
+                                <span>hello@faisuntours.fr</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>37000 Tours, France</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-form-card">
+                        <form onsubmit="event.preventDefault(); alert('Message envoyé !');">
+                            <div class="form-group">
+                                <label>Ton petit nom</label>
+                                <input type="text" placeholder="Ex: Léo">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" placeholder="leo@exemple.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Ton message</label>
+                                <textarea rows="5" placeholder="Dis-nous tout..."></textarea>
+                            </div>
+                            <button type="submit" class="btn-submit">Envoyer le mot doux</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="socials">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-tiktok"></i></a>
+            </div>
+            <p>&copy; 2026 Fais Un Tours - Fait avec ❤️ à Tours.</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPT POUR GÉRER LA NAVIGATION -->
+    <script>
+        function navigateTo(pageId) {
+            // 1. Cacher toutes les pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // 2. Afficher la page demandée
+            document.getElementById(pageId).classList.add('active');
+
+            // 3. Gérer l'état actif dans le menu
+            document.querySelectorAll('.nav-links button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if(pageId !== 'accueil') {
+                document.getElementById('nav-' + pageId).classList.add('active');
+            }
+
+            // 4. Gérer la couleur du menu (transparent sur accueil, vert foncé ailleurs)
+            const nav = document.getElementById('main-nav');
+            const logo = document.getElementById('brand-logo');
+            
+            if(pageId === 'accueil') {
+                nav.classList.remove('nav-dark');
+                // Optionnel : si vous avez un logo blanc pour l'accueil, vous pouvez le changer ici
+                // logo.src = "chemin/vers/logo-blanc.png"; 
+            } else {
+                nav.classList.add('nav-dark');
+                // Optionnel : si vous avez un logo foncé pour les autres pages, changez-le ici
+                // logo.src = "chemin/vers/logo-couleur.png";
+            }
+
+            // 5. Remonter en haut de la page
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
